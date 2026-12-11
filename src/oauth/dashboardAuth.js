@@ -168,20 +168,22 @@ async function exchangeDashboardCode(code) {
     );
 
     if (!response.ok) {
-        const errorBody = await response.json().catch(() => ({}));
+    const errorBody = await response.json().catch(() => ({}));
 
-        console.error(
-            '[Dashboard Auth] Discord token exchange rejected:',
-            {
-                status: response.status,
-                error: errorBody.error,
-                error_description: errorBody.error_description
-            }
-        );
+    console.error(
+        '[Dashboard Auth] Discord token exchange rejected:',
+        {
+            status: response.status,
+            retryAfter: response.headers.get('retry-after'),
+            rateLimitScope: response.headers.get('x-ratelimit-scope'),
+            rateLimitBucket: response.headers.get('x-ratelimit-bucket'),
+            error: errorBody.error,
+            message: errorBody.message
+        }
+    );
 
-        throw new Error('Discord token exchange failed');
-    }
-
+    throw new Error('Discord token exchange failed');
+}
     return response.json();
 }
 
