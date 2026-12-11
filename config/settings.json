@@ -1,0 +1,47 @@
+{
+  "botName": "PMC GUARDIAN BY UNO",
+  "version": "2.0.0",
+  "logging": {
+    "memberJoin": "1579352420222378074",
+    "memberLeave": "1579352486890709042",
+    "altDetection": "1579352760376229930",
+    "suspiciousAccounts": "1579352868538945626",
+    "antiRaid": "1579353023853891584",
+    "antiFlood": "1579353083710799912",
+    "nsfwDetection": "1579353152824549437",
+    "moderation": "1579353325185269830",
+    "blacklist": "1579353381116448888",
+    "securityAlerts": "1579353450066485248",
+    "warningHistory": "1576832477547200522"
+  },
+  "security": {
+    "altDetection": true,
+    "antiRaid": true,
+    "antiFlood": true,
+    "nsfwDetection": true,
+    "denylist": true,
+    "contentModeration": true
+  },
+  "denylist": {
+    "redFlagRoleId": "",
+    "restrictedChannelIds": [],
+    "restrictedCategoryIds": [],
+    "verificationChannelId": "",
+    "appealChannelId": "",
+    "discordOAuthEnabled": true,
+    "requireOAuthForDiscordGuildChecks": true
+  },
+  "antiRaid": {
+    "joinThreshold": 8,
+    "windowMs": 15000,
+    "alertCooldownMs": 60000
+  },
+  "antiFlood": {
+    "messageThreshold": 7,
+    "windowMs": 8000
+  },
+  "contentModeration": {
+    "blockedTerms": [],
+    "deleteMatchedMessages": false
+  }
+}
