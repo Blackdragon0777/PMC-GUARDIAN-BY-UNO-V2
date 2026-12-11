@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0a08">
+    <title>PMC GUARDIAN | Control Center</title><link rel="stylesheet" href="style.css">
+
+</head><body><div class="app"><!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">G</div>
+        <div>
+            <h2>PMC GUARDIAN</h2>
+            <span>CONTROL CENTER</span>
+        </div>
+    </div>
+
+    <div class="server-box">
+        <div class="server-icon">P</div>
+        <div class="server-info">
+            <strong>PMC SERVER</strong>
+            <small>Management Panel</small>
+        </div>
+        <span class="dropdown">⌄</span>
+    </div>
+
+    <nav>
+
+        <p class="nav-label">MAIN</p>
+
+        <a href="#overview" class="nav-link active">
+            <span>▦</span> Overview
+        </a>
+
+        <a href="#moderation" class="nav-link">
+            <span>⚖</span> Moderation
+        </a>
+
+        <a href="#denylist" class="nav-link">
+            <span>⛔</span> Denylist
+        </a>
+
+        <a href="#cases" class="nav-link">
+            <span>▤</span> Case Management
+        </a>
+
+        <p class="nav-label">SECURITY</p>
+
+        <a href="#automod" class="nav-link">
+            <span>◈</span> Auto Moderation
+        </a>
+
+        <a href="#antiraid" class="nav-link">
+            <span>⛨</span> Anti-Raid
+        </a>
+
+        <a href="#antiflood" class="nav-link">
+            <span>≋</span> Anti-Flood
+        </a>
+
+        <a href="#members" class="nav-link">
+            <span>♙</span> Member Monitoring
+        </a>
+
+        <a href="#profiles" class="nav-link">
+            <span>◎</span> Profile Monitoring
+        </a>
+
+        <a href="#countdowns" class="nav-link">
+            <span>◷</span> Countdown Manager
+        </a>
+
+        <a href="#logs" class="nav-link">
+            <span>▧</span> Security Logs
+        </a>
+
+        <p class="nav-label">SYSTEM</p>
+
+        <a href="#settings" class="nav-link">
+            <span>⚙</span> Settings
+        </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="status-dot"></div>
+        <div>
+            <strong>GUARDIAN SYSTEM</strong>
+            <small>Dashboard Preview</small>
+        </div>
+    </div>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+    <header class="topbar">
+
+        <button class="menu-button" onclick="toggleSidebar()">☰</button>
+
+        <div class="page-heading">
+            <h1>Control Center</h1>
+            <p>PMC GUARDIAN security management dashboard</p>
+        </div>
+
+        <div class="topbar-right">
+            <div class="online-indicator">
+                <span class="status-dot"></span>
+                BOT ONLINE
+            </div>
+
+            <div class="profile">
+                <div class="profile-icon">O</div>
+                <span>OWNER</span>
+            </div>
+        </div>
+
+    </header>
+
+
+    <section class="content" id="overview">
+
+        <div class="welcome">
+            <div>
+                <span class="eyebrow">PMC SECURITY SYSTEM</span>
+                <h2>Welcome to GUARDIAN.</h2>
+                <p>Monitor your server, manage security systems, and review moderation activity.</p>
+            </div>
+
+            <div class="welcome-badge">
+                <span>◆</span> CONTROL CENTER
+            </div>
+        </div>
+
+
+        <!-- STATISTICS -->
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>BOT STATUS</span>
+                    <span class="stat-icon">◈</span>
+                </div>
+                <h2 class="green">ONLINE</h2>
+                <small>Connection status preview</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>CONNECTED SERVERS</span>
+                    <span class="stat-icon">▦</span>
+                </div>
+                <h2>--</h2>
+                <small>Awaiting live API connection</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>DENYLIST ENTRIES</span>
+                    <span class="stat-icon">⛔</span>
+                </div>
+                <h2>--</h2>
+                <small>Awaiting live API connection</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>OPEN CASES</span>
+                    <span class="stat-icon">▤</span>
+                </div>
+                <h2>--</h2>
+                <small>Awaiting live API connection</small>
+            </div>
+
+        </div>
+
+
+        <!-- SYSTEM OVERVIEW -->
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">SYSTEM MONITORING</span>
+                <h2>Security Modules</h2>
+            </div>
+            <span class="preview-label">PREVIEW DATA</span>
+        </div>
+
+
+        <div class="modules-grid">
+
+            <div class="module-card">
+                <div class="module-icon">⛨</div>
+                <div>
+                    <h3>Anti-Raid Protection</h3>
+                    <p>Raid detection and server protection.</p>
+                </div>
+                <span class="module-status">CONFIGURED</span>
+            </div>
+
+            <div class="module-card">
+                <div class="module-icon">≋</div>
+                <div>
+                    <h3>Anti-Flood Protection</h3>
+                    <p>Message flood monitoring.</p>
+                </div>
+                <span class="module-status">CONFIGURED</span>
+            </div>
+
+            <div class="module-card">
+                <div class="module-icon">◎</div>
+                <div>
+                    <h3>Profile Monitoring</h3>
+                    <p>Suspicious profile change reviews.</p>
+                </div>
+                <span class="module-status">CONFIGURED</span>
+            </div>
+
+            <div class="module-card">
+                <div class="module-icon">♙</div>
+                <div>
+                    <h3>Member Monitoring</h3>
+                    <p>Member join and leave tracking.</p>
+                </div>
+                <span class="module-status">CONFIGURED</span>
+            </div>
+
+            <div class="module-card">
+                <div class="module-icon">⛔</div>
+                <div>
+                    <h3>Denylist Monitoring</h3>
+                    <p>Account and community screening.</p>
+                </div>
+                <span class="module-status">CONFIGURED</span>
+            </div>
+
+            <div class="module-card">
+                <div class="module-icon">◷</div>
+                <div>
+                    <h3>Countdown Manager</h3>
+                    <p>Scheduled moderation follow-ups.</p>
+                </div>
+                <span class="module-status">CONFIGURED</span>
+            </div>
+
+        </div>
+
+
+        <!-- ACTIVITY -->
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">SERVER ACTIVITY</span>
+                <h2>Recent Activity</h2>
+            </div>
+        </div>
+
+        <div class="activity-panel">
+            <div class="empty-state">
+                <div class="empty-icon">▤</div>
+                <h3>No activity loaded</h3>
+                <p>Live security logs will appear here after backend integration.</p>
+            </div>
+        </div>
+
+
+        <footer>
+            <span>PMC GUARDIAN BY UNO</span>
+            <span>CONTROL CENTER · V2</span>
+        </footer>
+
+    </section>
+
+</main>
+
+</div><script src="app.js"></script></body>
+</html>

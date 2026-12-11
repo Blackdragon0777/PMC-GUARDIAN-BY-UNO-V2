@@ -19,6 +19,8 @@ const nsfwDetection = require('./security/nsfwDetection');
 
 // Command handler
 const commandHandler = require('./handlers/commandHandler');
+
+// OAuth server
 const { startOAuthServer } = require('./oauth/server');
 
 // Initialize bot
@@ -81,6 +83,6 @@ if (!process.env.DISCORD_TOKEN) {
     process.exit(1);
 }
 
-client.login(process.env.DISCORD_TOKEN);// Connect bot
-client.login(process.env.DISCORD_TOKEN);
+// Start web server and bot
 startOAuthServer(client);
+client.login(process.env.DISCORD_TOKEN);

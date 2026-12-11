@@ -1,6 +1,9 @@
 const http = require('node:http');
 const crypto = require('node:crypto');
+const fs = require('node:fs/promises');
+const path = require('node:path');
 const { URL } = require('node:url');
+
 const store = require('../security/denylistStore');
 const { screenMember } = require('../security/screening');
 const { sendLog } = require('../logging/logger');
@@ -11,6 +14,7 @@ const startAttempts = new Map();
 const WINDOW_MS = 10 * 60 * 1000;
 let tokenExchangeBlockedUntil = 0;
 
+// Discord rate-limit error
 class DiscordRateLimitError extends Error {
   constructor(retryAfterMs) {
     super('Discord OAuth token endpoint rate limited the request');
@@ -19,6 +23,7 @@ class DiscordRateLimitError extends Error {
   }
 }
 
+// HTML response template
 function html(title, body, status = 200) {
   return {
     status,
@@ -68,6 +73,7 @@ ${body}
   };
 }
 
+// Send HTML response
 function send(res, page) {
   res.writeHead(page.status, {
     'Content-Type': 'text/html; charset=utf-8',
@@ -81,6 +87,59 @@ function send(res, page) {
   res.end(page.body);
 }
 
+// Dashboard asset handler
+async function serveDashboardAsset(res, pathname) {
+  const assets = {
+    '/': ['index.html', 'text/html; charset=utf-8'],
+    '/index.html': ['index.html', 'text/html; charset=utf-8'],
+    '/style.css': ['style.css', 'text/css; charset=utf-8'],
+    '/app.js': ['app.js', 'application/javascript; charset=utf-8']
+  };
+
+  const asset = assets[pathname];
+
+  if (!asset) {
+    return false;
+  }
+
+  try {
+    const filePath = path.join(
+      __dirname,
+      '../../public',
+      asset[0]
+    );
+
+    const content = await fs.readFile(filePath);
+
+    res.writeHead(200, {
+      'Content-Type': asset[1],
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+      'Content-Security-Policy':
+        "default-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'"
+    });
+
+    res.end(content);
+    return true;
+
+  } catch (error) {
+    console.error(
+      '[Dashboard] Asset loading failed:',
+      error.message
+    );
+
+    res.writeHead(500, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store'
+    });
+
+    res.end('Dashboard unavailable');
+    return true;
+  }
+}
+
+// OAuth configuration check
 function configReady() {
   const redirect = process.env.OAUTH_REDIRECT_URI || '';
   const base = process.env.PUBLIC_BASE_URL || '';
@@ -95,6 +154,7 @@ function configReady() {
   );
 }
 
+// Exchange Discord OAuth authorization code
 async function exchangeCode(code) {
   const now = Date.now();
 
@@ -138,7 +198,7 @@ async function exchangeCode(code) {
         retryAfterSeconds = Number(errorBody.retry_after);
       }
     } catch {
-      // Fall back to the response headers.
+      // Use header fallback.
     }
 
     retryAfterSeconds = Math.max(
@@ -164,9 +224,10 @@ async function exchangeCode(code) {
   return response.json();
 }
 
-async function discordGet(path, accessToken) {
+// Discord API request
+async function discordGet(apiPath, accessToken) {
   const response = await fetch(
-    `https://discord.com/api/v10${path}`,
+    `https://discord.com/api/v10${apiPath}`,
     {
       headers: {
         Authorization: `Bearer ${accessToken}`
@@ -184,41 +245,92 @@ async function discordGet(path, accessToken) {
   return response.json();
 }
 
+const {
+  createDashboardAuth
+} = require('./dashboardAuth');
+
+// Start web server
 function startOAuthServer(client) {
+  const dashboardAuth = createDashboardAuth(client);
   if (!process.env.PUBLIC_BASE_URL) {
     console.warn(
-      '[OAuth] PUBLIC_BASE_URL not set; verification website disabled.'
+      '[OAuth] PUBLIC_BASE_URL not set; web server disabled.'
     );
+
     return null;
   }
 
   const server = http.createServer(async (req, res) => {
-    const url = new URL(
-      req.url,
-      process.env.PUBLIC_BASE_URL
-    );
+    let url;
+
+    try {
+      url = new URL(
+        req.url,
+        process.env.PUBLIC_BASE_URL
+      );
+    } catch {
+      return send(
+        res,
+        html('Bad request', '<p>Invalid request.</p>', 400)
+      );
+    }
 
     if (req.method !== 'GET') {
       return send(
         res,
         html(
           'Method not allowed',
-          '<p>Use the verification link provided by PMC GUARDIAN.</p>',
+          '<p>This endpoint only accepts GET requests.</p>',
           405
         )
       );
     }
 
+    // Health endpoint
     if (url.pathname === '/health') {
       return send(
         res,
         html(
           'GUARDIAN online',
-          '<p>OAuth verification service is running.</p>'
+          '<p>PMC GUARDIAN web service is running.</p>'
         )
       );
     }
 
+    // Dashboard authentication routes
+    const dashboardHandled = await dashboardAuth.handleRoute(
+      req,
+      res,
+      url
+    );
+
+    if (dashboardHandled !== false) {
+      return;
+    }
+
+    // Protect dashboard homepage and assets
+    if (
+      url.pathname === '/' ||
+      url.pathname === '/index.html' ||
+      url.pathname === '/style.css' ||
+      url.pathname === '/app.js'
+    ) {
+      if (!dashboardAuth.isAuthenticated(req)) {
+        res.writeHead(302, {
+          Location: '/dashboard/login',
+          'Cache-Control': 'no-store'
+        });
+
+        return res.end();
+      }
+    }
+
+    // Dashboard homepage and assets
+    if (await serveDashboardAsset(res, url.pathname)) {
+      return;
+    }
+
+    // Start Discord OAuth
     if (url.pathname === '/auth/discord') {
       const ip = req.socket.remoteAddress || 'unknown';
       const now = Date.now();
@@ -283,6 +395,7 @@ function startOAuthServer(client) {
       return res.end();
     }
 
+    // Discord OAuth callback
     if (url.pathname === '/auth/discord/callback') {
       const state = url.searchParams.get('state');
       const pending = state && pendingStates.get(state);
@@ -426,10 +539,12 @@ function startOAuthServer(client) {
                 : '<p>Your authorized server-membership check is complete. No matching denylisted Discord community was found.</p>'
             )
           );
+
         } finally {
-          // The short-lived OAuth access token is never persisted.
+          // Never persist the temporary OAuth access token.
           token.access_token = null;
         }
+
       } catch (error) {
         if (error instanceof DiscordRateLimitError) {
           const waitSeconds = Math.ceil(
@@ -468,6 +583,7 @@ function startOAuthServer(client) {
       }
     }
 
+    // Unknown route
     return send(
       res,
       html(
@@ -484,8 +600,11 @@ function startOAuthServer(client) {
 
   server.listen(port, '0.0.0.0', () => {
     console.log(
-      `[OAuth] Verification server listening on port ${port}`
+      `[GUARDIAN] Web server listening on port ${port}`
     );
+
+    console.log('[GUARDIAN] Dashboard routes enabled');
+    console.log('[GUARDIAN] Discord OAuth routes enabled');
   });
 
   return server;
