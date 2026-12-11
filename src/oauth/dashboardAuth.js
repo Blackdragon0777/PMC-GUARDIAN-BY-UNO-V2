@@ -191,8 +191,16 @@ function createDashboardAuth(client) {
                 'OWNER_DISCORD_ID'
             ];
 
-            if (required.some(key => !process.env[key])) {
-                return sendPage(
+            const missing = required.filter(
+    key => !process.env[key]?.trim()
+);
+
+if (missing.length > 0) {
+    console.warn(
+        '[Dashboard Auth] Missing environment variables:',
+        missing.join(', ')
+    );
+    return sendPage(
                     res,
                     'Setup required',
                     'Dashboard authentication is not configured.',
