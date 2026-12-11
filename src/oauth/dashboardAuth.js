@@ -65,21 +65,23 @@ function sendPage(res, title, message, status = 200) {
 <title>${title}</title>
 <style>
 body {
-    background:#0b0a08;
-    color:white;
-    font-family:Arial;
-    display:grid;
-    place-items:center;
-    min-height:100vh;
+    background: #0b0a08;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
 }
 main {
-    background:#15130f;
-    border:1px solid #ddaf53;
-    border-radius:12px;
-    padding:30px;
-    max-width:450px;
+    background: #15130f;
+    border: 1px solid #ddaf53;
+    border-radius: 12px;
+    padding: 30px;
+    max-width: 450px;
 }
-h1 {color:#ddaf53}
+h1 {
+    color: #ddaf53;
+}
 </style>
 </head>
 <body>
@@ -144,6 +146,8 @@ function createDashboardAuth(client) {
                 );
             }
 
+            cleanSessions();
+
             const state = crypto.randomBytes(32).toString('hex');
 
             pendingStates.set(state, {
@@ -161,6 +165,8 @@ function createDashboardAuth(client) {
             res.writeHead(302, {
                 Location:
                     `https://discord.com/oauth2/authorize?${params}`,
+                'Set-Cookie':
+                    `guardian_oauth_state=${state}; HttpOnly; Secure; SameSite=Lax; Path=/auth/dashboard/callback; Max-Age=600`,
                 'Cache-Control': 'no-store'
             });
 
@@ -173,11 +179,29 @@ function createDashboardAuth(client) {
             url.pathname === '/auth/dashboard/callback'
         ) {
             const state = url.searchParams.get('state');
+            const browserState = getCookie(
+                req,
+                'guardian_oauth_state'
+            );
+
             const pending = state && pendingStates.get(state);
 
-            if (state) pendingStates.delete(state);
+            if (state) {
+                pendingStates.delete(state);
+            }
 
-            if (!pending || pending.expiresAt <= Date.now()) {
+            res.setHeader(
+                'Set-Cookie',
+                'guardian_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/auth/dashboard/callback; Max-Age=0'
+            );
+
+            if (
+                !state ||
+                !browserState ||
+                state !== browserState ||
+                !pending ||
+                pending.expiresAt <= Date.now()
+            ) {
                 return sendPage(
                     res,
                     'Login expired',
@@ -223,7 +247,9 @@ function createDashboardAuth(client) {
                 );
 
                 if (!response.ok) {
-                    throw new Error('Discord identity lookup failed');
+                    throw new Error(
+                        'Discord identity lookup failed'
+                    );
                 }
 
                 const user = await response.json();
@@ -267,6 +293,7 @@ function createDashboardAuth(client) {
                     );
                 }
 
+                // Create a new session
                 const sessionId =
                     crypto.randomBytes(32).toString('hex');
 
@@ -299,7 +326,9 @@ function createDashboardAuth(client) {
                 );
 
             } finally {
-                if (token) token.access_token = null;
+                if (token) {
+                    token.access_token = null;
+                }
             }
         }
 
@@ -313,7 +342,9 @@ function createDashboardAuth(client) {
                 'guardian_session'
             );
 
-            if (sessionId) sessions.delete(sessionId);
+            if (sessionId) {
+                sessions.delete(sessionId);
+            }
 
             res.writeHead(302, {
                 Location: '/dashboard/login',
