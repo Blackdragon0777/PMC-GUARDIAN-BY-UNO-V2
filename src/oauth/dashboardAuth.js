@@ -167,22 +167,22 @@ async function exchangeDashboardCode(code) {
         }
     );
 
+    if (!response.ok) {
+        const errorBody = await response.json().catch(() => ({}));
+
+        console.error(
+            '[Dashboard Auth] Discord token exchange rejected:',
+            {
+                status: response.status,
+                error: errorBody.error,
+                error_description: errorBody.error_description
+            }
+        );
+
         throw new Error('Discord token exchange failed');
-}
+    }
 
-if (!response.ok) {
-    const errorBody = await response.json().catch(() => ({}));
-
-    console.error(
-        '[Dashboard Auth] Discord token exchange rejected:',
-        {
-            status: response.status,
-            error: errorBody.error,
-            error_description: errorBody.error_description
-        }
-    );
-
-    throw new Error('Discord token exchange failed');
+    return response.json();
 }
 
 function createDashboardAuth(client) {
