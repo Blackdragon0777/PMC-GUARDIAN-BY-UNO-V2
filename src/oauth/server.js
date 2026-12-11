@@ -315,8 +315,8 @@ function startOAuthServer(client) {
       url.pathname === '/style.css' ||
       url.pathname === '/app.js'
     ) {
-      if (!dashboardAuth.isAuthenticated(req)) {
-        res.writeHead(302, {
+      if (!(await dashboardAuth.isAuthenticated(req))) {
+  res.writeHead(302, {
           Location: '/dashboard/login',
           'Cache-Control': 'no-store'
         });

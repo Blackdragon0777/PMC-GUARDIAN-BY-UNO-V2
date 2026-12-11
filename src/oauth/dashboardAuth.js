@@ -34,7 +34,8 @@ function cleanSessions() {
     }
 }
 
-function isAuthenticated(req) {
+// Live dashboard authorization
+async function isAuthenticated(req, client) {
     cleanSessions();
 
     const sessionId = getCookie(req, 'guardian_session');
@@ -43,9 +44,62 @@ function isAuthenticated(req) {
 
     const session = sessions.get(sessionId);
 
-    return Boolean(
-        session && session.expiresAt > Date.now()
-    );
+    if (!session || session.expiresAt <= Date.now()) {
+        sessions.delete(sessionId);
+        return false;
+    }
+
+    try {
+        const guildId = process.env.GUILD_ID;
+
+        if (!guildId) return false;
+
+        const guild =
+            client.guilds.cache.get(guildId) ||
+            await client.guilds.fetch(guildId);
+
+        const member = await guild.members.fetch({
+            user: session.userId,
+            force: true
+        }).catch(() => null);
+
+        if (!member) {
+            sessions.delete(sessionId);
+            return false;
+        }
+
+        const isOwner =
+            session.userId === process.env.OWNER_DISCORD_ID;
+
+        const allowedRoles = (
+            process.env.DASHBOARD_STAFF_ROLE_IDS || ''
+        )
+            .split(',')
+            .map(role => role.trim())
+            .filter(Boolean);
+
+        const isStaff = member.roles.cache.some(
+            role => allowedRoles.includes(role.id)
+        );
+
+        if (!isOwner && !isStaff) {
+            sessions.delete(sessionId);
+            return false;
+        }
+
+        session.access = isOwner ? 'OWNER' : 'STAFF';
+
+        return true;
+
+    } catch (error) {
+        console.error(
+            '[Dashboard Access Check]',
+            error.message
+        );
+
+        // Fail closed if Discord cannot verify access.
+        return false;
+    }
 }
 
 function sendPage(res, title, message, status = 200) {
@@ -179,6 +233,7 @@ function createDashboardAuth(client) {
             url.pathname === '/auth/dashboard/callback'
         ) {
             const state = url.searchParams.get('state');
+
             const browserState = getCookie(
                 req,
                 'guardian_oauth_state'
@@ -361,7 +416,7 @@ function createDashboardAuth(client) {
 
     return {
         handleRoute,
-        isAuthenticated
+        isAuthenticated: (req) => isAuthenticated(req, client)
     };
 }
 
