@@ -90,7 +90,7 @@ function startOAuthServer(client) {
     }
     return send(res, html('Not found', '<p>This PMC GUARDIAN page does not exist.</p>', 404));
   });
-  const port = Number(process.env.WEB_PORT || 3000);
+  const port = Number(process.env.PORT || process.env.WEB_PORT || 3000);
   server.listen(port, '0.0.0.0', () => console.log(`[OAuth] Verification server listening on port ${port}`));
   return server;
 }

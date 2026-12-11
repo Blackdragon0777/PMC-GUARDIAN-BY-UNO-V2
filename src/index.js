@@ -54,7 +54,6 @@ client.once(Events.ClientReady, (bot) => {
     console.log(`Bot ID: ${bot.user.id}`);
     console.log(`Servers: ${bot.guilds.cache.size}`);
     console.log('Status: ONLINE');
-    startOAuthServer(client);
     console.log('================================');
     console.log('Member Monitoring: ACTIVE');
     console.log('Alternative Detection: ACTIVE');
@@ -82,5 +81,6 @@ if (!process.env.DISCORD_TOKEN) {
     process.exit(1);
 }
 
-// Connect bot
+client.login(process.env.DISCORD_TOKEN);// Connect bot
 client.login(process.env.DISCORD_TOKEN);
+startOAuthServer(client);
